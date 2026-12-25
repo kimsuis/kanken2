@@ -21,7 +21,8 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--red); outli
 .brand { display: flex; align-items: center; gap: 10px; }
 .brand b { font-size: 25px; font-weight: 800; line-height: 1.3; padding: 3px 9px; background: var(--ink); color: #fff; }
 .brand b + b { background: none; color: var(--ink); border: var(--rule); font-size: 21px; }
-.brand button { margin-left: auto; padding: 10px 0 10px 16px; }
+.brand button { padding: 10px 0 10px 16px; white-space: nowrap; }
+.brand b + button, .brand button:only-of-type { margin-left: auto; }
 .home { display: grid; gap: 26px; margin-top: 24px; }
 .now { display: grid; gap: 16px; align-content: start; }
 .now > div { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; }
@@ -51,11 +52,37 @@ input[type=number] { width: 96px; text-align: center; }
 .missed > :first-child { border-top: 0; }
 .missed .jp { font-size: 28px; }
 
+/* 사용법 · 공부법 */
+.tabs { display: grid; grid-template-columns: repeat(3, 1fr); border: var(--rule); margin-top: 22px; position: sticky; top: 0; z-index: 3; background: var(--paper); }
+.tabs button { min-height: 54px; padding: 6px; }
+.tabs button + button { border-left: var(--rule); }
+.tabs [aria-selected=true] { background: var(--ink); color: #fff; }
+.guide { font-weight: 500; line-height: 1.75; max-width: 720px; margin: 0 auto; }
+.guide b { font-weight: 900; }
+.guide h2 { font-size: 24px; font-weight: 800; line-height: 1.35; margin: 40px 0 12px; }
+.guide h3 { font-size: 19px; font-weight: 800; margin: 20px 0 6px; }
+.guide p { margin: 12px 0; }
+.guide ul, .guide ol { padding-left: 1.3em; display: grid; gap: 7px; }
+.guide li::marker { font-weight: 800; }
+.guide a { color: var(--red); font-weight: 700; text-underline-offset: 4px; }
+.guide table { width: 100%; border-collapse: collapse; margin: 14px 0; }
+.guide td { border: var(--hair); padding: 9px 13px; vertical-align: middle; }
+.guide td:first-child { white-space: nowrap; font-weight: 800; }
+.guide .mk { font: 400 34px/1 "Noto Sans JP", sans-serif; text-align: center; width: 70px; }
+.guide .pts { font-weight: 700; }
+.gt { scroll-margin-top: 66px; }
+.gt h2 { display: flex; justify-content: space-between; background: var(--ink); color: #fff; padding: 9px 16px; margin: 48px 0 0; }
+.gt:first-child h2 { margin-top: 26px; }
+.ex { border: var(--rule); border-top: 0; padding: 14px 16px; font-size: 24px; line-height: 1.6; }
+.ex .jp { font-weight: 600; }
+.ex u { text-decoration: none; border-bottom: 3px solid var(--ink); }
+
 /* 풀이 화면: 한 화면에 고정된 시험지 */
 .quiz { position: fixed; inset: 0; padding: calc(12px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left)); }
 .sheet { height: 100%; border: var(--rule); display: flex; flex-direction: column; background: var(--paper); }
 .nums { flex: none; height: 40px; display: flex; flex-direction: row-reverse; border-bottom: var(--rule); }
-.nums button { width: 46px; border-right: var(--rule); font-size: 21px; margin-left: auto; order: 9; }
+.nums button { flex: none; width: 46px; border-right: var(--rule); font-size: 21px; order: 9; }
+.nums #how { order: 8; font-weight: 800; }
 .nums i { flex: 1; font-style: normal; font-size: 16px; display: grid; place-items: center; border-left: var(--hair); }
 .nums .d { background: var(--ink); color: #fff; }
 .nums .x { color: var(--red); }
@@ -137,6 +164,8 @@ s { color: var(--mute); }
 .flick i.on { background: var(--ink); color: #fff; }
 
 #pop { margin: auto; width: min(400px, 92vw); max-height: 92dvh; border: var(--rule); padding: 22px; background: var(--paper); color: var(--ink); --c: 240px; }
+#pop.wide { width: min(640px, 94vw); padding: 0 20px; }
+#pop.wide .b { position: sticky; bottom: 0; margin: 0 -20px; }
 #pop::backdrop { background: #0007; }
 #pop > div { display: grid; gap: 14px; }
 #pop .cell { margin: 0 auto; border: var(--rule); }

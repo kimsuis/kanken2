@@ -157,8 +157,9 @@ function home() {
     const all = DB.cards.filter(c => c.t === t), left = all.filter(c => !store.r[c.id]).length, d = due(c => c.t === t).length;
     return `<button data-t="${t}"><span>${T.n}</span><span>${left}</span><span class="red">${d || ""}</span></button>`;
   }).join("");
-  app.innerHTML = `<div class="page">${brand('<button id="set">설정</button>')}
+  app.innerHTML = `<div class="page">${brand('<button id="guide">사용법 · 공부법</button><button id="set">설정</button>')}
     <div class="home"><div class="now">
+      ${Object.keys(store.r).length ? "" : '<button class="b" id="first" style="width:100%">처음이라면 여기부터 읽기</button>'}
       ${sess ? '<button class="b" id="resume" style="width:100%">풀던 것 이어 하기</button>' : ""}
       ${(isWide() ? ["w", "r"] : ["r", "w"]).map((k, i) => line("복습 · " + KIND[k], { w: dw, r: dr }[k].length, "d" + k, !i && { w: dw, r: dr }[k].length ? "huge" : "")).join("")}
       ${(isWide() ? ["w", "r"] : ["r", "w"]).map(k => line("새 카드 · " + KIND[k], { w: nw, r: nr }[k].length, "n" + k)).join("")}
@@ -167,6 +168,8 @@ function home() {
       ${weak.length ? `<div class="weak">약한 한자<div>${weak.slice(0, 16).map(c => `<button class="jp" data-k="${c}">${c}</button>`).join("")}</div></div>` : ""}
     </div></div></div>`;
   $("#set").onclick = settings;
+  $("#guide").onclick = () => guide("use");
+  if ($("#first")) $("#first").onclick = () => guide("exam");
   if (sess) $("#resume").onclick = () => { S = sess; step(); };
   const go = (id, list) => { $("#" + id).onclick = () => start(list); };
   go("dw", shuffle(dw)); go("dr", shuffle(dr)); go("nw", nw); go("nr", nr);
@@ -176,6 +179,24 @@ function home() {
   }; });
   bindKanji();
 }
+function guide(tab, at) {
+  app.innerHTML = `<div class="page">${brand('<button id="back">닫기</button>')}
+    <div class="tabs" role="tablist">${GUIDE.tabs.map(([k, n]) => `<button role="tab" data-tab="${k}" aria-selected="${k === tab}">${n}</button>`).join("")}</div>
+    <div class="guide">${GUIDE.tabs.find(x => x[0] === tab)[2]()}</div></div>`;
+  $("#back").onclick = home;
+  $$("[data-tab]").forEach(b => { b.onclick = () => guide(b.dataset.tab); });
+  $$("[data-g]").forEach(b => { b.onclick = () => guide("types", b.dataset.g); });
+  const el = at && $("#g-" + at);
+  el ? el.scrollIntoView() : scrollTo(0, 0);
+}
+function howTo(t) {
+  pop.innerHTML = `<div><div class="guide">${GUIDE.type(t)}</div><button class="b k" data-a="close">닫기</button></div>`;
+  pop.classList.add("wide");
+  pop.showModal();
+  pop.scrollTop = 0;
+  $("[data-a=close]", pop).onclick = () => pop.close();
+}
+pop.addEventListener("close", () => pop.classList.remove("wide"));
 function settings() {
   app.innerHTML = `<div class="page">${brand('<button id="back">닫기</button>')}<div class="form">
     <h2>하루 새 카드</h2>
@@ -385,7 +406,7 @@ function hint(c) {
 }
 function numsHTML() {
   const per = isWide() ? 20 : 10, at = S.ids.indexOf(L.c.id), from = Math.floor(at / per) * per;
-  let h = '<button id="quit" aria-label="그만하기">✕</button>';
+  let h = '<button id="quit" aria-label="그만하기">✕</button><button id="how" aria-label="이 유형 공부법">?</button>';
   S.ids.slice(from, from + per).forEach((id, i) => {
     const s = S.log[id];
     h += `<i class="${id === L.c.id ? "at" : s || ""}">${s === "x" ? "✕" : from + i + 1}</i>`;
@@ -548,6 +569,7 @@ function bind() {
   const c = L.c, on = (id, f) => { const b = $("#" + id); if (b) b.onclick = f; };
   const reveal = ok => { L.shown = true; L.ok = ok; draw(); };
   on("quit", home);
+  on("how", () => howTo(c.t));
   on("next", () => done(L.st === 0 || L.ok, true));
   on("idk", () => { L.pick = null; L.inp = ["", ""]; reveal(false); });
   on("show", () => reveal(null));
