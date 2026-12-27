@@ -294,17 +294,18 @@ function sameWords(c, chars) {
 }
 const tail = (...x) => { const h = x.filter(Boolean).join(""); return h ? `<div class="tail">${h}</div>` : ""; };
 const p = s => s ? `<p>${esc(s)}</p>` : "";
+const kana = s => s ? `<p class="jp sent">${esc(s)}</p>` : "";
 
 function info(c) {
   const ks = s => [...s].filter(isKanji);
-  if (c.t === "kaki") return `<div class="r">${c.r}</div><div class="m">${esc(c.m)}</div>${kanjiRows(ks(c.w))}${tail(p(c.ko), sameWords(c, ks(c.w)))}`;
-  if (c.t === "yojiw" || c.t === "yojim") return `<div class="jp w">${c.w}</div><div class="r">${c.full}</div><div class="m">${esc(c.kr)}</div>${tail(p(c.m), c.t === "yojim" ? "" : `<p class="jp sent">${esc(c.mj)}</p>`)}${kanjiRows(ks(c.t === "yojiw" ? c.a : c.w))}`;
-  if (c.t === "tairui") return `<div class="r">${c.r}</div><div class="kan"><span class="jp">${c.w}</span><span>${esc(c.wm)}</span></div><div class="kan red"><span class="jp">${c.a}</span><span>${esc(c.m)}</span></div>${tail(`<p class="jp sent">${rich(c.ex)}</p>`, p(c.exko))}${kanjiRows(ks(c.a))}`;
-  if (c.t === "doon") return c.p.map(x => `<div style="margin-bottom:12px"><span class="jp w red">${x[1]}</span><div class="m">${esc(x[2])}</div><p class="mute">${esc(x[3])}</p></div>`).join("") + kanjiRows(c.p.flatMap(x => ks(x[1])));
-  if (c.t === "goji") return `<div class="jp w">${c.w.replace(c.a, `<span class="red">${c.a}</span>`)}</div><div class="r">${c.r}</div><div class="m">${esc(c.m)}</div>${kanjiRows([c.a, c.x])}${tail(p(c.note), p(c.ko))}`;
-  if (c.t === "okuri") return `<div class="jp w">${[...c.a].map(x => isKanji(x) ? x : `<span class="red">${x}</span>`).join("")}</div><div class="r">${c.r}</div><div class="m">${esc(c.m)}</div>${tail(p(c.note), p(c.ko))}${kanjiRows(ks(c.a))}`;
-  if (c.t === "yomi") return `<div class="jp w">${c.w}</div><div class="r red">${c.a}</div><div class="m">${esc(c.m)}</div>${tail(p(c.note), p(c.ko))}${kanjiRows(ks(c.w))}`;
-  if (c.t === "onkun") return [c.on, c.kun].map(x => `<div style="margin-bottom:10px"><span class="jp w">${x[0].replace(/\[\[|\]\]/g, "")}</span><div class="r red">${x[1]}</div><div class="m">${esc(x[2])}</div></div>`).join("") + kanjiRows([c.w]);
+  if (c.t === "kaki") return `<div class="r">${c.r}</div><div class="m">${esc(c.m)}</div>${kanjiRows(ks(c.w))}${kanjiRows(c.sim || [])}${tail(p(c.note), kana(c.sr), p(c.ko), sameWords(c, ks(c.w)))}`;
+  if (c.t === "yojiw" || c.t === "yojim") return `<div class="jp w">${c.w}</div><div class="r">${c.full}</div><div class="m">${esc(c.kr)}</div>${tail(p(c.m), c.split ? p(c.split.join(" + ")) : "", c.t === "yojim" ? "" : kana(c.mj), p(c.note))}${kanjiRows(c.t === "yojiw" ? ks(c.a).concat(c.sim || []) : ks(c.w))}`;
+  if (c.t === "tairui") return `<div class="r">${c.r}</div><div class="kan"><span class="jp">${c.w}</span><span>${c.wr ? c.wr + "<br>" : ""}${esc(c.wm)}</span></div><div class="kan red"><span class="jp">${c.a}</span><span>${esc(c.m)}</span></div>${tail(p(c.note), `<p class="jp sent">${rich(c.ex)}</p>`, p(c.exko))}${kanjiRows(ks(c.a).concat(c.sim || []))}`;
+  if (c.t === "doon") return c.p.map(x => `<div style="margin-bottom:12px"><span class="jp w red">${x[1]}</span><div class="m">${esc(x[2])}</div><p class="mute">${esc(x[3])}</p></div>`).join("") + tail(p(c.note)) + kanjiRows(c.p.flatMap(x => ks(x[1])));
+  if (c.t === "goji") return `<div class="jp w">${c.w.replace(c.a, `<span class="red">${c.a}</span>`)}</div><div class="r">${c.r}</div><div class="m">${esc(c.m)}</div>${kanjiRows([c.a, c.x])}${tail(p(c.note), kana(c.sr), p(c.ko))}`;
+  if (c.t === "okuri") return `<div class="jp w">${[...c.a].map(x => isKanji(x) ? x : `<span class="red">${x}</span>`).join("")}</div><div class="r">${c.r}</div><div class="m">${esc(c.m)}</div>${tail(p(c.note), kana(c.sr), p(c.ko))}${kanjiRows(ks(c.a))}`;
+  if (c.t === "yomi") return `<div class="jp w">${c.w}</div><div class="r red">${[c.a, ...(c.also || [])].join(" / ")}</div><div class="m">${esc(c.m)}</div>${tail(p(c.note), kana(c.sr), p(c.ko))}${kanjiRows(ks(c.w))}`;
+  if (c.t === "onkun") return [c.on, c.kun].map(x => `<div style="margin-bottom:10px"><span class="jp w">${x[0].replace(/\[\[|\]\]/g, "")}</span><div class="r red">${x[1]}</div><div class="m">${esc(x[2])}</div></div>`).join("") + tail(p(c.note)) + kanjiRows([c.w]);
   return `<div class="jp w">${c.w}</div><div class="r">${c.r}</div><div class="m">${esc(c.m)}</div>${tail(p(c.note))}${kanjiRows(ks(c.w))}`;
 }
 
@@ -320,7 +321,7 @@ function pane(c, fill) {
   return q(rich(c.s, fill && c.t === "kaki" ? c.a : fill && c.t === "okuri" ? c.a : ""), fill ? "fill" : "");
 }
 function gojiHTML(c) {
-  if (L.shown || L.st === 0) return esc(c.s).replace(c.x, `<span class="pick sel">${L.st === 0 ? c.a : c.x}</span>`);
+  if (L.shown || L.st === 0) return esc(c.s.slice(0, c.i)) + `<span class="pick sel">${L.st === 0 ? c.a : c.x}</span>` + esc(c.s.slice(c.i + 1));
   const spots = L.st === 1 ? c.c.flatMap(w => [...w].map((_, i) => c.s.indexOf(w) + i)) : null;
   return [...c.s].map((ch, i) => {
     const can = isKanji(ch) && (!spots || spots.includes(i));
@@ -330,17 +331,19 @@ function gojiHTML(c) {
 
 /* 보기: 한 번 정한 순서를 카드가 끝날 때까지 유지 */
 const once = (k, f) => (L.x[k] = L.x[k] || f());
+// 반대어·유의어의 오답 후보: 이 문제의 답도 될 수 있는 말은 뺀다
+const rivals = c => DB.cards.filter(x => x.t === "tairui" && x.w !== c.w && x.a !== c.a && x.a !== c.w && !(c.alt || []).includes(x.a));
 function bank(c) {
   const others = c.t === "yojiw"
     ? DB.cards.filter(x => x.t === "yojiw" && x.id !== c.id).map(x => x.r).concat(DB.poolYoji.map(x => x[1]))
-    : DB.cards.filter(x => x.t === "tairui" && x.id !== c.id).map(x => x.r);
+    : rivals(c).map(x => x.r);
   return once("bank", () => shuffle([c.r, ...shuffle([...new Set(others)].filter(r => r !== c.r)).slice(0, 5)]));
 }
 function options(c) {
   return once("opts", () => {
     if (c.t === "yomi") return shuffle([c.a, ...c.d]);
     if (c.t === "okuri") return shuffle([c.a, ...c.d]);
-    if (c.t === "tairui") return shuffle([c.a, ...shuffle(DB.cards.filter(x => x.t === "tairui" && x.id !== c.id).map(x => x.a)).slice(0, 3)]);
+    if (c.t === "tairui") return shuffle([c.a, ...shuffle(rivals(c).map(x => x.a)).slice(0, 3)]);
     if (c.t === "yojim") return shuffle([c.a, ...shuffle(DB.cards.filter(x => x.t === "yojim" && x.id !== c.id).map(x => x.w).concat(DB.poolYoji.map(x => x[0]))).slice(0, L.st === 1 ? 2 : 9)]);
     if (c.t === "kousei") return L.st === 1 ? [c.a, c.d].sort() : Object.keys(KOUSEI);
     if (c.t === "doon") return shuffle(c.p.map(x => x[1]));
@@ -373,7 +376,7 @@ function draw() {
     ctrl = `<div class="two"><button class="b" id="undo">되돌리기</button><button class="b" id="clear">지우기</button></div><button class="b" id="idk">모르겠다</button><button class="b k" id="show">정답 보기</button>`;
   } else if (writing) {
     main = gs.map((g, i) => column(i, g.a, "ans", "gap") + column(i, g.a, "mine")).join("");
-    inf = (c.t === "goji" && L.sel !== null && c.s[L.sel] !== c.x ? `<p class="red">고른 글자 ${c.s[L.sel]} → 틀린 글자는 ${c.x}</p>` : "") + info(c);
+    inf = (c.t === "goji" && L.sel !== null && L.sel !== c.i ? `<p class="red">고른 글자 ${c.s[L.sel]} → 틀린 글자는 ${c.x}</p>` : "") + info(c);
     ctrl = L.ok === false ? nextBtn
       : L.why ? '<div class="judge why"><button data-w="blank">생각이<br>안 남</button><button data-w="mix">다른 글자와<br>헷갈림</button><button data-w="shape">획이<br>틀림</button></div>'
       : `<div class="judge"><button data-j="x"><i>✕</i>틀림</button><button data-j="t"><i>△</i>모양 애매</button><button class="red" data-j="o"${gojiMiss() ? " disabled" : ""}><i>◯</i>맞음</button></div>`;
@@ -398,7 +401,7 @@ function draw() {
   size();
   bind();
 }
-const gojiMiss = () => L.c.t === "goji" && (L.sel === null || L.c.s[L.sel] !== L.c.x);
+const gojiMiss = () => L.c.t === "goji" && L.sel !== L.c.i;
 function hint(c) {
   if (c.t === "yojiw") return `${esc(c.kr)}<br><span class="mute">${esc(c.m)}</span>`;
   if (c.t === "goji") return "밑줄 친 세 단어 중 하나가 틀렸어요";
@@ -578,9 +581,9 @@ function bind() {
   on("play", () => { const el = $(`[data-c="${L.cur}"]`) || $("[data-c]"); play(el, el.dataset.ch); });
   on("check", () => {
     if (L.rom === "n") { L.rom = ""; L.inp[L.foc] += "ん"; }
-    const want = c.t === "yomi" ? [c.a] : [c.on[1], c.kun[1]];
+    const want = c.t === "yomi" ? [[c.a, ...(c.also || [])]] : [[c.on[1]], [c.kun[1]]];
     if (want.some((_, i) => !L.inp[i])) { L.foc = L.inp[0] ? 1 : 0; return type(s => s); }
-    reveal(want.every((w, i) => L.inp[i] === w));
+    reveal(want.every((w, i) => w.includes(L.inp[i])));
   });
   $$("[data-f]").forEach(b => { b.onclick = () => { L.foc = +b.dataset.f; L.rom = ""; type(s => s); }; });
   $$("[data-o]").forEach(b => { b.onclick = () => { L.pick = b.dataset.o; reveal(L.pick === (c.t === "doon" ? c.p[0][1] : c.a)); }; });
